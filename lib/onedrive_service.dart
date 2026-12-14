@@ -1,0 +1,95 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:msal_auth/msal_auth.dart';
+
+class MsalService {
+  static const clientId = '081f4e19-3d1a-43b1-85f2-988ce0be8e77';
+
+  static const redirectUri =
+      'msauth://com.example.galerii_sync/v8shrBuKHJRgklakvlkvLxW03j4%3D';
+
+  SingleAccountPca? pca;
+
+  AuthenticationResult? currentToken;
+
+  Future<void> init() async {
+    pca = await SingleAccountPca.create(
+      clientId: clientId,
+      androidConfig: AndroidConfig(
+        configFilePath: 'assets/msal_config.json',
+        redirectUri: redirectUri,
+      ),
+    );
+
+    try {
+      await pca?.signOut();
+    } catch (_) {
+      // Ignore no_current_account
+    }
+  }
+
+  Future<AuthenticationResult?> login() async {
+    try {
+      final result = await pca?.acquireToken(
+        scopes: [
+          'https://graph.microsoft.com/User.Read',
+          'https://graph.microsoft.com/Files.ReadWrite',
+        ],
+      );
+
+      currentToken = result;
+
+      return result;
+    } catch (e) {
+      print("LOGIN ERROR:");
+      print(e);
+      return null;
+    }
+  }
+
+  Future<String?> findFileId(String fileName) async {
+    if (currentToken == null) {
+      return null;
+    }
+
+    // Samsung Gallery callbackist käivitamisel
+    // tundus väike viivitus vajalik.
+    await Future.delayed(const Duration(seconds: 3));
+
+    try {
+      final response = await http.get(
+        Uri.parse(
+          'https://graph.microsoft.com/v1.0/'
+          'me/drive/root:/Pildid/Camera Roll/$fileName',
+        ),
+        headers: {'Authorization': 'Bearer ${currentToken!.accessToken}'},
+      );
+
+      if (response.statusCode != 200) {
+        return null;
+      }
+
+      final json = jsonDecode(response.body);
+
+      return json["id"];
+    } catch (e) {
+      print("NETWORK ERROR:");
+      print(e);
+      return null;
+    }
+  }
+
+  Future<bool> deleteFile(String fileId) async {
+    if (currentToken == null) {
+      return false;
+    }
+
+    final response = await http.delete(
+      Uri.parse('https://graph.microsoft.com/v1.0/me/drive/items/$fileId'),
+      headers: {'Authorization': 'Bearer ${currentToken!.accessToken}'},
+    );
+
+    return response.statusCode == 204;
+  }
+}
