@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:photo_manager/photo_manager.dart';
 
 import 'onedrive_service.dart';
+import 'dropbox_service.dart';
 
 void main() {
   runApp(const MyApp());
@@ -16,6 +17,13 @@ class MyApp extends StatelessWidget {
   }
 }
 
+class PhotoInfo {
+  final String fileName;
+  final DateTime createDateTime;
+
+  const PhotoInfo({required this.fileName, required this.createDateTime});
+}
+
 class MonitorPage extends StatefulWidget {
   const MonitorPage({super.key});
 
@@ -24,9 +32,10 @@ class MonitorPage extends StatefulWidget {
 }
 
 class _MonitorPageState extends State<MonitorPage> {
+  final dropbox = DropboxService();
   final msal = MsalService();
 
-  Map<String, String> knownFiles = {};
+  Map<String, PhotoInfo> knownFiles = {};
 
   String lastDeletedFile = "Mitte ühtegi kustutust";
   String oneDriveStatus = "Pole veel kontrollitud";
@@ -60,7 +69,18 @@ class _MonitorPageState extends State<MonitorPage> {
   }
 
   Future<void> scanPhotos() async {
-    final albums = await PhotoManager.getAssetPathList(type: RequestType.image);
+    final filter = FilterOptionGroup(
+      orders: [
+        const OrderOption(
+          type: OrderOptionType.createDate,
+          asc: false, // false = kõige uuemad kõige ees
+        ),
+      ],
+    );
+    final albums = await PhotoManager.getAssetPathList(
+      type: RequestType.image,
+      filterOption: filter,
+    );
 
     if (albums.isEmpty) {
       return;
@@ -73,22 +93,50 @@ class _MonitorPageState extends State<MonitorPage> {
 
     final photos = await recentAlbum.getAssetListPaged(page: 0, size: 5000);
 
-    final currentFiles = <String, String>{};
+    final currentFiles = <String, PhotoInfo>{};
 
     for (final photo in photos) {
-      currentFiles[photo.id] = photo.title ?? "unknown";
+      currentFiles[photo.id] = PhotoInfo(
+        fileName: photo.title ?? "unknown",
+        createDateTime: photo.createDateTime,
+      );
     }
 
     for (final oldId in knownFiles.keys) {
       if (!currentFiles.containsKey(oldId)) {
-        final deletedFile = knownFiles[oldId] ?? "unknown";
+        final deletedInfo = knownFiles[oldId];
+
+        if (deletedInfo == null) {
+          continue;
+        }
+
+        final deletedFile = deletedInfo.fileName;
 
         print("DELETED: $deletedFile");
 
         Future.delayed(const Duration(seconds: 1), () async {
           // print("START ONEDRIVE CHECK");
 
+          // final dropboxName = dropbox.buildDropboxNameFromDate(
+          //   deletedInfo.createDateTime,
+          // );
+
+          // print("DROPBOX SEARCH:");
+          // print(dropboxName);
+
           final fileId = await msal.findFileId(deletedFile);
+          final dropboxResult = await dropbox.findFile(
+            deletedInfo.createDateTime,
+          );
+
+          if (dropboxResult != null) {
+            final ok = await dropbox.deleteFile(dropboxResult);
+
+            print("DROPBOX DELETE RESULT: $ok");
+          }
+
+          print("DROPBOX RESULT:");
+          print(dropboxResult);
 
           if (fileId != null) {
             final ok = await msal.deleteFile(fileId);
@@ -119,7 +167,7 @@ class _MonitorPageState extends State<MonitorPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Gallery Delete Monitor")),
+      appBar: AppBar(title: const Text("Gallery Delete Monitor v7")),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(20),
