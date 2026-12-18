@@ -3,10 +3,6 @@ import 'package:photo_manager/photo_manager.dart';
 
 import 'onedrive_service.dart';
 import 'dropbox_service.dart';
-<<<<<<< HEAD
-=======
-import 'auth_service.dart';
->>>>>>> wip
 
 void main() {
   runApp(const MyApp());
@@ -172,35 +168,7 @@ class _MonitorPageState extends State<MonitorPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-<<<<<<< HEAD
-      appBar: AppBar(title: const Text("Gallery Delete Monitor v7")),
-=======
-      appBar: AppBar(title: const Text("Gallery Delete Monitor v8")),
-
-      // Dropboxi sisselogimise nupp
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          debugPrint('DROPBOX BUTTON PRESSED');
-
-          final success = await AuthService.loginDropbox();
-
-          if (!mounted) return;
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                success
-                    ? 'Dropbox ühendatud!'
-                    : 'Dropboxi ühendamine ebaõnnestus',
-              ),
-            ),
-          );
-        },
-        icon: const Icon(Icons.login),
-        label: const Text('Dropbox login'),
-      ),
-
->>>>>>> wip
+      appBar: AppBar(title: const Text("Gallery Delete Monitor")),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(20),

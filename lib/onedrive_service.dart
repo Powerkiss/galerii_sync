@@ -21,29 +21,39 @@ class MsalService {
         redirectUri: redirectUri,
       ),
     );
-
-    try {
-      await pca?.signOut();
-    } catch (_) {
-      // Ignore no_current_account
-    }
   }
 
   Future<AuthenticationResult?> login() async {
+    const scopes = [
+      'https://graph.microsoft.com/User.Read',
+      'https://graph.microsoft.com/Files.ReadWrite',
+    ];
+
+    if (pca == null) {
+      print("MSAL ERROR: init() pole käivitatud");
+      return null;
+    }
+
     try {
-      final result = await pca?.acquireToken(
-        scopes: [
-          'https://graph.microsoft.com/User.Read',
-          'https://graph.microsoft.com/Files.ReadWrite',
-        ],
-      );
+      // Proovime kõigepealt olemasolevat kontot.
+      final result = await pca!.acquireTokenSilent(scopes: scopes);
 
       currentToken = result;
-
+      print("MSAL SILENT LOGIN OK");
       return result;
     } catch (e) {
-      print("LOGIN ERROR:");
-      print(e);
+      print("MSAL SILENT LOGIN FAILED: $e");
+    }
+
+    try {
+      // Ainult vajadusel küsime kasutajalt sisselogimist.
+      final result = await pca!.acquireToken(scopes: scopes);
+
+      currentToken = result;
+      print("MSAL INTERACTIVE LOGIN OK");
+      return result;
+    } catch (e) {
+      print("MSAL LOGIN ERROR: $e");
       return null;
     }
   }
