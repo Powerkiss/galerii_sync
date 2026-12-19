@@ -196,6 +196,88 @@ class _MonitorPageState extends State<MonitorPage> {
     }
   }
 
+  Future<void> mergeBackgroundDeletes() async {
+    if (prefs == null) return;
+
+    const detectedKey = 'gallery_background_detected_v1';
+
+    await prefs!.reload();
+
+    final detectedText = prefs!.getString(detectedKey);
+
+    if (detectedText == null) {
+      debugPrint('BACKGROUND MERGE: no detected entries');
+      return;
+    }
+
+    final detected = Map<String, dynamic>.from(jsonDecode(detectedText) as Map);
+
+    if (detected.isEmpty) {
+      debugPrint('BACKGROUND MERGE: empty');
+      return;
+    }
+
+    // Laeme põhijärjekorra uuesti, et mitte kasutada
+    // võimalikku aegunud mälus olevat koopiat.
+    final pendingText = prefs!.getString(pendingKey);
+
+    if (pendingText != null) {
+      final decoded = jsonDecode(pendingText) as List<dynamic>;
+
+      pendingDeletes = decoded
+          .map(
+            (item) =>
+                PendingDelete.fromJson(Map<String, dynamic>.from(item as Map)),
+          )
+          .toList();
+    }
+
+    int added = 0;
+
+    for (final entry in detected.entries) {
+      final id = entry.key;
+
+      final alreadyPending = pendingDeletes.any((item) => item.id == id);
+
+      if (alreadyPending) continue;
+
+      final data = Map<String, dynamic>.from(entry.value as Map);
+
+      final photo = PhotoInfo(
+        fileName: data['fileName'] as String,
+        createDateTime: DateTime.parse(data['createDateTime'] as String),
+      );
+
+      pendingDeletes.add(PendingDelete(id: id, photo: photo));
+
+      added++;
+    }
+
+    // Kõigepealt salvestame põhijärjekorra.
+    if (added > 0) {
+      await savePendingDeletes();
+    }
+
+    // Alles seejärel tühjendame taustaregistri.
+    final cleared = await prefs!.setString(
+      detectedKey,
+      jsonEncode(<String, dynamic>{}),
+    );
+
+    if (!cleared) {
+      throw StateError('BACKGROUND MERGE: clear failed');
+    }
+
+    debugPrint(
+      'BACKGROUND MERGE COMPLETE: '
+      '$added added, ${pendingDeletes.length} pending',
+    );
+
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   Future<void> initMonitor() async {
     try {
       final permission = await PhotoManager.requestPermissionExtend();
@@ -206,7 +288,7 @@ class _MonitorPageState extends State<MonitorPage> {
       }
 
       await loadSavedData();
-
+      await mergeBackgroundDeletes();
       await msal.init();
       await msal.login();
 
@@ -299,90 +381,91 @@ class _MonitorPageState extends State<MonitorPage> {
   }
 
   Future<void> processPendingDeletes() async {
-    if (processing || prefs == null) return;
+    return; // AJUTINE: pilvekustutamine testimise ajaks välja lülitatud
+    // if (processing || prefs == null) return;
 
-    processing = true;
+    // processing = true;
 
-    try {
-      for (final item in List<PendingDelete>.from(pendingDeletes)) {
-        final fileName = item.photo.fileName;
+    // try {
+    //   for (final item in List<PendingDelete>.from(pendingDeletes)) {
+    //     final fileName = item.photo.fileName;
 
-        // OneDrive: jätame senise failinimepõhise loogika.
-        if (!item.oneDriveDone) {
-          try {
-            final fileId = await msal.findFileId(fileName);
+    //     // OneDrive: jätame senise failinimepõhise loogika.
+    //     if (!item.oneDriveDone) {
+    //       try {
+    //         final fileId = await msal.findFileId(fileName);
 
-            if (fileId != null) {
-              final ok = await msal.deleteFile(fileId);
+    //         if (fileId != null) {
+    //           final ok = await msal.deleteFile(fileId);
 
-              if (ok) {
-                item.oneDriveDone = true;
-                await savePendingDeletes();
-              }
+    //           if (ok) {
+    //             item.oneDriveDone = true;
+    //             await savePendingDeletes();
+    //           }
 
-              if (mounted) {
-                setState(() {
-                  oneDriveStatus = ok ? 'DELETED' : 'PENDING';
-                });
-              }
-            } else {
-              if (mounted) {
-                setState(() {
-                  oneDriveStatus = 'PENDING';
-                });
-              }
-            }
-          } catch (e) {
-            debugPrint('ONEDRIVE ERROR: $e');
-          }
-        }
+    //           if (mounted) {
+    //             setState(() {
+    //               oneDriveStatus = ok ? 'DELETED' : 'PENDING';
+    //             });
+    //           }
+    //         } else {
+    //           if (mounted) {
+    //             setState(() {
+    //               oneDriveStatus = 'PENDING';
+    //             });
+    //           }
+    //         }
+    //       } catch (e) {
+    //         debugPrint('ONEDRIVE ERROR: $e');
+    //       }
+    //     }
 
-        // Dropbox: kasutame jätkuvalt PhotoManageri pildiaega.
-        if (!item.dropboxDone) {
-          try {
-            final path = await dropbox.findFile(item.photo.createDateTime);
+    //     // Dropbox: kasutame jätkuvalt PhotoManageri pildiaega.
+    //     if (!item.dropboxDone) {
+    //       try {
+    //         final path = await dropbox.findFile(item.photo.createDateTime);
 
-            if (path != null) {
-              final ok = await dropbox.deleteFile(path);
+    //         if (path != null) {
+    //           final ok = await dropbox.deleteFile(path);
 
-              if (ok) {
-                item.dropboxDone = true;
-                await savePendingDeletes();
-              }
+    //           if (ok) {
+    //             item.dropboxDone = true;
+    //             await savePendingDeletes();
+    //           }
 
-              if (mounted) {
-                setState(() {
-                  dropboxStatus = ok ? 'DELETED' : 'PENDING';
-                });
-              }
-            } else {
-              if (mounted) {
-                setState(() {
-                  dropboxStatus = 'PENDING';
-                });
-              }
-            }
-          } catch (e) {
-            debugPrint('DROPBOX ERROR: $e');
-          }
-        }
+    //           if (mounted) {
+    //             setState(() {
+    //               dropboxStatus = ok ? 'DELETED' : 'PENDING';
+    //             });
+    //           }
+    //         } else {
+    //           if (mounted) {
+    //             setState(() {
+    //               dropboxStatus = 'PENDING';
+    //             });
+    //           }
+    //         }
+    //       } catch (e) {
+    //         debugPrint('DROPBOX ERROR: $e');
+    //       }
+    //     }
 
-        if (item.completed) {
-          pendingDeletes.removeWhere((entry) => entry.id == item.id);
-          await savePendingDeletes();
+    //     if (item.completed) {
+    //       pendingDeletes.removeWhere((entry) => entry.id == item.id);
+    //       await savePendingDeletes();
 
-          debugPrint('SYNC COMPLETE: $fileName');
-        }
-      }
-    } catch (e) {
-      debugPrint('QUEUE ERROR: $e');
-    } finally {
-      processing = false;
+    //       debugPrint('SYNC COMPLETE: $fileName');
+    //     }
+    //   }
+    // } catch (e) {
+    //   debugPrint('QUEUE ERROR: $e');
+    // } finally {
+    //   processing = false;
 
-      if (mounted) {
-        setState(() {});
-      }
-    }
+    //   if (mounted) {
+    //     setState(() {});
+    //   }
+    // }
   }
 
   @override

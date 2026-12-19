@@ -65,15 +65,68 @@ void callbackDispatcher() {
                 '${missingIds.length} missing',
               );
 
+              // Loeme varem taustal avastatud kustutused.
+              const detectedKey = 'gallery_background_detected_v1';
+
+              final detectedText = prefs.getString(detectedKey);
+
+              final Map<String, dynamic> detected = detectedText == null
+                  ? <String, dynamic>{}
+                  : Map<String, dynamic>.from(jsonDecode(detectedText) as Map);
+
+              int newDetected = 0;
+
               for (final id in missingIds) {
                 final photoData = knownData[id];
 
-                if (photoData is Map) {
-                  print(
-                    'BACKGROUND MISSING: '
-                    '${photoData['fileName']} (ID: $id)',
-                  );
+                if (photoData is! Map) continue;
+
+                final fileName = photoData['fileName'];
+                final createDateTime = photoData['createDateTime'];
+
+                // Sama kontroll nagu olemasolevas scanPhotos() meetodis.
+                if (fileName is! String ||
+                    fileName == 'unknown' ||
+                    createDateTime is! String) {
+                  continue;
                 }
+
+                // Väldime sama kustutuse korduvat lisamist.
+                if (detected.containsKey(id)) {
+                  continue;
+                }
+
+                detected[id] = {
+                  'fileName': fileName,
+                  'createDateTime': createDateTime,
+                  'detectedAt': DateTime.now().toIso8601String(),
+                };
+
+                newDetected++;
+
+                print('BACKGROUND DETECTED: $fileName (ID: $id)');
+              }
+
+              // Salvestame ainult siis, kui avastasime uusi kustutusi.
+              if (newDetected > 0) {
+                final savedDetected = await prefs.setString(
+                  detectedKey,
+                  jsonEncode(detected),
+                );
+
+                if (!savedDetected) {
+                  throw StateError('BACKGROUND DETECTED SAVE FAILED');
+                }
+
+                print(
+                  'BACKGROUND DETECTED SAVED: '
+                  '$newDetected new, ${detected.length} total',
+                );
+              } else {
+                print(
+                  'BACKGROUND DETECTED: 0 new, '
+                  '${detected.length} total',
+                );
               }
             }
           } catch (e) {
