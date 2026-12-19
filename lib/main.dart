@@ -1,16 +1,49 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'onedrive_service.dart';
 import 'dropbox_service.dart';
 
-void main() {
+import 'package:workmanager/workmanager.dart';
+
+import 'background_worker.dart';
+
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await Workmanager().initialize(callbackDispatcher);
+
+  await Workmanager().registerPeriodicTask(
+    'background-periodic-test-1',
+    backgroundPeriodicTask,
+    frequency: const Duration(minutes: 15),
+    existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
+  );
+
+  final notifications = FlutterLocalNotificationsPlugin();
+
+  await notifications
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >()
+      ?.requestNotificationsPermission();
+
   runApp(const MyApp());
+}
+
+Future<void> checkBackgroundTimestamp() async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.reload();
+
+  final timestamp = prefs.getString('background_last_run');
+
+  print('LAST BACKGROUND RUN: ${timestamp ?? "NOT FOUND"}');
 }
 
 class MyApp extends StatelessWidget {
@@ -105,11 +138,26 @@ class _MonitorPageState extends State<MonitorPage> {
   String lastDeletedFile = 'Mitte ühtegi kustutust';
   String oneDriveStatus = 'Pole veel kontrollitud';
   String dropboxStatus = 'Pole veel kontrollitud';
+  String backgroundStatus = 'Pole veel kontrollitud';
+
+  Future<void> showBackgroundTimestamp() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
+
+    final timestamp = prefs.getString('background_last_run');
+
+    if (!mounted) return;
+
+    setState(() {
+      backgroundStatus = timestamp ?? 'NOT FOUND';
+    });
+  }
 
   @override
   void initState() {
     super.initState();
     initMonitor();
+    showBackgroundTimestamp();
   }
 
   Future<void> saveKnownFiles() async {
@@ -401,7 +449,7 @@ class _MonitorPageState extends State<MonitorPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Gallery Delete Monitor')),
+      appBar: AppBar(title: const Text('Gallery Delete Monitor v1')),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -417,6 +465,12 @@ class _MonitorPageState extends State<MonitorPage> {
               const SizedBox(height: 24),
               Text('OneDrive: $oneDriveStatus'),
               Text('Dropbox: $dropboxStatus'),
+              const SizedBox(height: 16),
+              Text('Viimane taustatöö: $backgroundStatus'),
+              ElevatedButton(
+                onPressed: showBackgroundTimestamp,
+                child: const Text('Kontrolli taustatööd'),
+              ),
               const SizedBox(height: 24),
               Text(
                 'Ootel kustutusi: ${pendingDeletes.length}',

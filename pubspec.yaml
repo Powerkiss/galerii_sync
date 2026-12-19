@@ -43,6 +43,8 @@ dependencies:
   cupertino_icons: ^2.0.0
   flutter_appauth: ^13.2.0
   flutter_secure_storage: ^11.2.0
+  workmanager: ^0.10.10
+  flutter_local_notifications: ^23.2.0
 
 dev_dependencies:
   flutter_test:

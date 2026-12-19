@@ -1,5 +1,5 @@
 # Galerii Sync
-![Galerii Sync ikoon](assets/icon.png)
+<img src="assets/icon.png" width="150" alt="Galerii Sync ikoon" />
 
 A new Flutter project.
 
