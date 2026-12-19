@@ -3,6 +3,10 @@ import 'package:workmanager/workmanager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import 'dart:convert';
+
+import 'gallery_service.dart';
+
 const backgroundTestTask = 'backgroundTest';
 const backgroundPeriodicTask = 'backgroundPeriodicTest';
 
@@ -27,6 +31,57 @@ void callbackDispatcher() {
 
       if (task == backgroundPeriodicTask) {
         try {
+          String galleryResult;
+
+          try {
+            final photos = await GalleryService.readGallery();
+            final galleryCount = photos.length;
+
+            print('BACKGROUND GALLERY READ OK: $galleryCount photos');
+
+            // Loeme olemasoleva registri, kuid ei muuda seda.
+            await prefs.reload();
+
+            final knownText = prefs.getString('gallery_known_v1');
+
+            if (knownText == null) {
+              galleryResult = '$galleryCount pilti | register puudub';
+
+              print('BACKGROUND COMPARE: knownFiles register not found');
+            } else {
+              final knownData = jsonDecode(knownText) as Map<String, dynamic>;
+
+              final missingIds = knownData.keys
+                  .where((id) => !photos.containsKey(id))
+                  .toList();
+
+              galleryResult =
+                  '$galleryCount pilti | ${missingIds.length} puudub';
+
+              print(
+                'BACKGROUND COMPARE: '
+                '${knownData.length} known, '
+                '$galleryCount current, '
+                '${missingIds.length} missing',
+              );
+
+              for (final id in missingIds) {
+                final photoData = knownData[id];
+
+                if (photoData is Map) {
+                  print(
+                    'BACKGROUND MISSING: '
+                    '${photoData['fileName']} (ID: $id)',
+                  );
+                }
+              }
+            }
+          } catch (e) {
+            galleryResult = 'Galerii võrdlus ebaõnnestus';
+
+            print('BACKGROUND GALLERY ERROR: $e');
+          }
+
           final notifications = FlutterLocalNotificationsPlugin();
 
           await notifications.initialize(
@@ -46,7 +101,7 @@ void callbackDispatcher() {
           await notifications.show(
             id: now.millisecondsSinceEpoch.remainder(2147483647),
             title: 'Gallery Delete Monitor',
-            body: 'Taustatöö käivitus: $formatted',
+            body: 'Taustatöö: $formatted | $galleryResult',
             notificationDetails: const NotificationDetails(
               android: AndroidNotificationDetails(
                 'background_test_channel',
