@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:photo_manager/photo_manager.dart';
@@ -107,9 +106,6 @@ class _MonitorPageState extends State<MonitorPage> {
   final msal = MsalService();
   final dropbox = DropboxService();
 
-  static const String knownKey = 'gallery_known_v1';
-  static const String pendingKey = 'gallery_pending_v1';
-
   SharedPreferences? prefs;
 
   Map<String, PhotoInfo> knownFiles = {};
@@ -176,52 +172,47 @@ class _MonitorPageState extends State<MonitorPage> {
       '${knownFiles.length} known, '
       '${pendingDeletes.length} pending',
     );
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   Future<void> mergeBackgroundDeletes() async {
     if (prefs == null) return;
 
-    const detectedKey = 'gallery_background_detected_v1';
+    // Loeme vana ja uue salvestusvormingu.
+    final oldDetected = await GalleryStorageService.loadBackgroundDetected();
 
-    await prefs!.reload();
+    final newDetected = await GalleryStorageService.loadDetectedItems();
 
-    final detectedText = prefs!.getString(detectedKey);
-
-    if (detectedText == null) {
-      debugPrint('BACKGROUND MERGE: no detected entries');
-      return;
-    }
-
-    final detected = Map<String, dynamic>.from(jsonDecode(detectedText) as Map);
-
-    if (detected.isEmpty) {
+    if (oldDetected.isEmpty && newDetected.isEmpty) {
       debugPrint('BACKGROUND MERGE: empty');
       return;
     }
 
-    // Laeme põhijärjekorra uuesti, et mitte kasutada
-    // võimalikku aegunud mälus olevat koopiat.
-    final pendingText = prefs!.getString(pendingKey);
+    // Laeme põhijärjekorra värskelt salvestusteenusest.
+    final pendingData = await GalleryStorageService.loadPendingDeletes();
 
-    if (pendingText != null) {
-      final decoded = jsonDecode(pendingText) as List<dynamic>;
-
-      pendingDeletes = decoded
-          .map(
-            (item) =>
-                PendingDelete.fromJson(Map<String, dynamic>.from(item as Map)),
-          )
-          .toList();
-    }
+    pendingDeletes = pendingData
+        .map((item) => PendingDelete.fromJson(item))
+        .toList();
 
     int added = 0;
+    int skipped = 0;
 
-    for (final entry in detected.entries) {
+    // Ühendame mõlemad registrid.
+    // Uue vormingu kirje on sama ID korral eelistatud.
+    final allDetected = <String, dynamic>{...oldDetected, ...newDetected};
+
+    for (final entry in allDetected.entries) {
       final id = entry.key;
 
       final alreadyPending = pendingDeletes.any((item) => item.id == id);
 
-      if (alreadyPending) continue;
+      if (alreadyPending) {
+        skipped++;
+        continue;
+      }
 
       final data = Map<String, dynamic>.from(entry.value as Map);
 
@@ -240,23 +231,45 @@ class _MonitorPageState extends State<MonitorPage> {
       await savePendingDeletes();
     }
 
-    // Alles seejärel tühjendame taustaregistri.
-    final cleared = await prefs!.setString(
-      detectedKey,
-      jsonEncode(<String, dynamic>{}),
-    );
+    // Alles pärast edukat salvestamist
+    // eemaldame üle võetud taustakirjed.
+    for (final id in newDetected.keys) {
+      await GalleryStorageService.removeDetectedItem(id);
+    }
 
-    if (!cleared) {
-      throw StateError('BACKGROUND MERGE: clear failed');
+    // Vana registri tühjendamine.
+    if (oldDetected.isNotEmpty) {
+      await GalleryStorageService.saveBackgroundDetected(<String, dynamic>{});
     }
 
     debugPrint(
       'BACKGROUND MERGE COMPLETE: '
-      '$added added, ${pendingDeletes.length} pending',
+      '$added added, '
+      '$skipped already pending, '
+      '${pendingDeletes.length} pending',
     );
 
     if (mounted) {
       setState(() {});
+    }
+  }
+
+  Future<void> checkDetectedItems() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
+
+    const prefix = GalleryStorageService.detectedPrefix;
+
+    final keys = prefs
+        .getKeys()
+        .where((key) => key.startsWith(prefix))
+        .toList();
+
+    debugPrint('DETECTED ITEMS COUNT: ${keys.length}');
+
+    for (final key in keys) {
+      final data = prefs.getString(key);
+      debugPrint('DETECTED ITEM: $key = $data');
     }
   }
 
@@ -270,6 +283,7 @@ class _MonitorPageState extends State<MonitorPage> {
       }
 
       await loadSavedData();
+      await checkDetectedItems();
       await mergeBackgroundDeletes();
       await msal.init();
       await msal.login();
@@ -352,6 +366,7 @@ class _MonitorPageState extends State<MonitorPage> {
 
         knownFiles = currentFiles;
         await saveKnownFiles();
+        debugPrint('KNOWN FILES SAVED: ${knownFiles.length} photos');
       } while (scanAgain);
 
       await processPendingDeletes();

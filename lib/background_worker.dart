@@ -7,6 +7,8 @@ import 'dart:convert';
 
 import 'gallery_service.dart';
 
+import 'gallery_storage_service.dart';
+
 const backgroundTestTask = 'backgroundTest';
 const backgroundPeriodicTask = 'backgroundPeriodicTest';
 
@@ -65,16 +67,8 @@ void callbackDispatcher() {
                 '${missingIds.length} missing',
               );
 
-              // Loeme varem taustal avastatud kustutused.
-              const detectedKey = 'gallery_background_detected_v1';
-
-              final detectedText = prefs.getString(detectedKey);
-
-              final Map<String, dynamic> detected = detectedText == null
-                  ? <String, dynamic>{}
-                  : Map<String, dynamic>.from(jsonDecode(detectedText) as Map);
-
-              int newDetected = 0;
+              // Salvestame iga tuvastatud kustutuse eraldi võtmesse.
+              int detectedCount = 0;
 
               for (final id in missingIds) {
                 final photoData = knownData[id];
@@ -84,50 +78,26 @@ void callbackDispatcher() {
                 final fileName = photoData['fileName'];
                 final createDateTime = photoData['createDateTime'];
 
-                // Sama kontroll nagu olemasolevas scanPhotos() meetodis.
                 if (fileName is! String ||
                     fileName == 'unknown' ||
                     createDateTime is! String) {
                   continue;
                 }
 
-                // Väldime sama kustutuse korduvat lisamist.
-                if (detected.containsKey(id)) {
-                  continue;
-                }
-
-                detected[id] = {
+                final data = <String, dynamic>{
                   'fileName': fileName,
                   'createDateTime': createDateTime,
                   'detectedAt': DateTime.now().toIso8601String(),
                 };
 
-                newDetected++;
+                await GalleryStorageService.saveDetectedItem(id, data);
 
-                print('BACKGROUND DETECTED: $fileName (ID: $id)');
+                detectedCount++;
+
+                print('BACKGROUND DETECTED ITEM SAVED: $fileName (ID: $id)');
               }
 
-              // Salvestame ainult siis, kui avastasime uusi kustutusi.
-              if (newDetected > 0) {
-                final savedDetected = await prefs.setString(
-                  detectedKey,
-                  jsonEncode(detected),
-                );
-
-                if (!savedDetected) {
-                  throw StateError('BACKGROUND DETECTED SAVE FAILED');
-                }
-
-                print(
-                  'BACKGROUND DETECTED SAVED: '
-                  '$newDetected new, ${detected.length} total',
-                );
-              } else {
-                print(
-                  'BACKGROUND DETECTED: 0 new, '
-                  '${detected.length} total',
-                );
-              }
+              print('BACKGROUND DETECTED ITEMS: $detectedCount');
             }
           } catch (e) {
             galleryResult = 'Galerii võrdlus ebaõnnestus';

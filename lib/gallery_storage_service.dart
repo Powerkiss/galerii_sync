@@ -101,4 +101,55 @@ class GalleryStorageService {
       throw StateError('Taustaregistri salvestamine ebaõnnestus');
     }
   }
+
+  static const String detectedPrefix = 'gallery_detected_item_v1_';
+
+  static Future<void> saveDetectedItem(
+    String id,
+    Map<String, dynamic> data,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final key = '$detectedPrefix$id';
+
+    final saved = await prefs.setString(key, jsonEncode(data));
+
+    if (!saved) {
+      throw StateError(
+        'Taustal tuvastatud kustutuse salvestamine ebaõnnestus: $id',
+      );
+    }
+  }
+
+  static Future<Map<String, Map<String, dynamic>>> loadDetectedItems() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
+
+    final result = <String, Map<String, dynamic>>{};
+
+    for (final key in prefs.getKeys()) {
+      if (!key.startsWith(detectedPrefix)) continue;
+
+      final id = key.substring(detectedPrefix.length);
+      final text = prefs.getString(key);
+
+      if (id.isEmpty || text == null) continue;
+
+      result[id] = Map<String, dynamic>.from(jsonDecode(text) as Map);
+    }
+
+    return result;
+  }
+
+  static Future<void> removeDetectedItem(String id) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final key = '$detectedPrefix$id';
+
+    final removed = await prefs.remove(key);
+
+    if (!removed) {
+      throw StateError('Taustakirje eemaldamine ebaõnnestus: $id');
+    }
+  }
 }
