@@ -1,4 +1,5 @@
-# galerii_sync
+# Galerii Sync
+![Galerii Sync ikoon](assets/icon.png)
 
 A new Flutter project.
 
