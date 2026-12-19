@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:photo_manager/photo_manager.dart';
 
 import 'gallery_service.dart';
+import 'gallery_storage_service.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -145,55 +146,36 @@ class _MonitorPageState extends State<MonitorPage> {
   }
 
   Future<void> saveKnownFiles() async {
-    final data = knownFiles.map((id, photo) => MapEntry(id, photo.toJson()));
-
-    final saved = await prefs!.setString(knownKey, jsonEncode(data));
-
-    if (!saved) {
-      throw StateError('Galerii registri salvestamine ebaõnnestus');
-    }
+    await GalleryStorageService.saveKnownFiles(knownFiles);
   }
 
   Future<void> savePendingDeletes() async {
-    final saved = await prefs!.setString(
-      pendingKey,
-      jsonEncode(pendingDeletes.map((e) => e.toJson()).toList()),
+    await GalleryStorageService.savePendingDeletes(
+      pendingDeletes.map((e) => e.toJson()).toList(),
     );
-
-    if (!saved) {
-      throw StateError('Kustutamisjärjekorra salvestamine ebaõnnestus');
-    }
   }
 
   Future<void> loadSavedData() async {
     prefs = await SharedPreferences.getInstance();
 
-    final knownText = prefs!.getString(knownKey);
-    final pendingText = prefs!.getString(pendingKey);
+    // Kontrollime, kas varasem galerii register eksisteerib.
+    await prefs!.reload();
+    final knownExists = prefs!.containsKey(GalleryStorageService.knownKey);
 
-    if (knownText != null) {
-      final decoded = jsonDecode(knownText) as Map<String, dynamic>;
+    knownFiles = await GalleryStorageService.loadKnownFiles();
+    initialized = knownExists;
 
-      knownFiles = decoded.map(
-        (id, value) => MapEntry(
-          id,
-          PhotoInfo.fromJson(Map<String, dynamic>.from(value as Map)),
-        ),
-      );
+    final pendingData = await GalleryStorageService.loadPendingDeletes();
 
-      initialized = true;
-    }
+    pendingDeletes = pendingData
+        .map((item) => PendingDelete.fromJson(item))
+        .toList();
 
-    if (pendingText != null) {
-      final decoded = jsonDecode(pendingText) as List<dynamic>;
-
-      pendingDeletes = decoded
-          .map(
-            (item) =>
-                PendingDelete.fromJson(Map<String, dynamic>.from(item as Map)),
-          )
-          .toList();
-    }
+    debugPrint(
+      'STORAGE LOADED: '
+      '${knownFiles.length} known, '
+      '${pendingDeletes.length} pending',
+    );
   }
 
   Future<void> mergeBackgroundDeletes() async {
