@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'onedrive_service.dart';
 import 'dropbox_service.dart';
 import 'pending_delete.dart';
+import 'cloud_delete_service.dart';
 
 import 'package:workmanager/workmanager.dart';
 
@@ -345,91 +346,21 @@ class _MonitorPageState extends State<MonitorPage> {
   }
 
   Future<void> processPendingDeletes() async {
-    return; // AJUTINE: pilvekustutamine testimise ajaks välja lülitatud
-    // if (processing || prefs == null) return;
+    if (processing || prefs == null) return;
 
-    // processing = true;
+    processing = true;
 
-    // try {
-    //   for (final item in List<PendingDelete>.from(pendingDeletes)) {
-    //     final fileName = item.photo.fileName;
+    try {
+      await CloudDeleteService.processPendingDeletes(pendingDeletes);
+    } catch (e) {
+      debugPrint('CLOUD DELETE SERVICE ERROR: $e');
+    } finally {
+      processing = false;
 
-    //     // OneDrive: jätame senise failinimepõhise loogika.
-    //     if (!item.oneDriveDone) {
-    //       try {
-    //         final fileId = await msal.findFileId(fileName);
-
-    //         if (fileId != null) {
-    //           final ok = await msal.deleteFile(fileId);
-
-    //           if (ok) {
-    //             item.oneDriveDone = true;
-    //             await savePendingDeletes();
-    //           }
-
-    //           if (mounted) {
-    //             setState(() {
-    //               oneDriveStatus = ok ? 'DELETED' : 'PENDING';
-    //             });
-    //           }
-    //         } else {
-    //           if (mounted) {
-    //             setState(() {
-    //               oneDriveStatus = 'PENDING';
-    //             });
-    //           }
-    //         }
-    //       } catch (e) {
-    //         debugPrint('ONEDRIVE ERROR: $e');
-    //       }
-    //     }
-
-    //     // Dropbox: kasutame jätkuvalt PhotoManageri pildiaega.
-    //     if (!item.dropboxDone) {
-    //       try {
-    //         final path = await dropbox.findFile(item.photo.createDateTime);
-
-    //         if (path != null) {
-    //           final ok = await dropbox.deleteFile(path);
-
-    //           if (ok) {
-    //             item.dropboxDone = true;
-    //             await savePendingDeletes();
-    //           }
-
-    //           if (mounted) {
-    //             setState(() {
-    //               dropboxStatus = ok ? 'DELETED' : 'PENDING';
-    //             });
-    //           }
-    //         } else {
-    //           if (mounted) {
-    //             setState(() {
-    //               dropboxStatus = 'PENDING';
-    //             });
-    //           }
-    //         }
-    //       } catch (e) {
-    //         debugPrint('DROPBOX ERROR: $e');
-    //       }
-    //     }
-
-    //     if (item.completed) {
-    //       pendingDeletes.removeWhere((entry) => entry.id == item.id);
-    //       await savePendingDeletes();
-
-    //       debugPrint('SYNC COMPLETE: $fileName');
-    //     }
-    //   }
-    // } catch (e) {
-    //   debugPrint('QUEUE ERROR: $e');
-    // } finally {
-    //   processing = false;
-
-    //   if (mounted) {
-    //     setState(() {});
-    //   }
-    // }
+      if (mounted) {
+        setState(() {});
+      }
+    }
   }
 
   @override
