@@ -8,6 +8,8 @@ import 'dart:convert';
 import 'gallery_service.dart';
 
 import 'gallery_storage_service.dart';
+import 'auth_service.dart';
+import 'onedrive_service.dart';
 
 const backgroundTestTask = 'backgroundTest';
 const backgroundPeriodicTask = 'backgroundPeriodicTest';
@@ -34,6 +36,57 @@ void callbackDispatcher() {
       if (task == backgroundPeriodicTask) {
         try {
           String galleryResult;
+          // TEST: Dropboxi autentimine WorkManageri taustaisolaadis.
+          try {
+            print('BACKGROUND DROPBOX AUTH TEST START');
+
+            final token = await AuthService.getValidDropboxToken();
+
+            if (token != null && token.isNotEmpty) {
+              print('BACKGROUND DROPBOX AUTH OK');
+            } else {
+              print('BACKGROUND DROPBOX AUTH FAILED: token puudub');
+            }
+          } catch (e) {
+            print('BACKGROUND DROPBOX AUTH ERROR: $e');
+          }
+          // TEST: OneDrive'i vaikne autentimine WorkManageris.
+          try {
+            print('BACKGROUND ONEDRIVE AUTH TEST START');
+
+            final msal = MsalService();
+
+            await msal.init();
+
+            final success = await msal.loginSilentOnly();
+
+            if (success) {
+              print('BACKGROUND ONEDRIVE AUTH OK');
+            } else {
+              print('BACKGROUND ONEDRIVE AUTH FAILED');
+            }
+          } catch (e) {
+            print('BACKGROUND ONEDRIVE AUTH ERROR: $e');
+          }
+          // Loeme põhijärjekorra ainult kontrollimiseks.
+          try {
+            final pendingData =
+                await GalleryStorageService.loadPendingDeletes();
+
+            print('BACKGROUND QUEUE READ: ${pendingData.length} pending');
+
+            for (final item in pendingData) {
+              print(
+                'BACKGROUND QUEUE ITEM: '
+                '${item['id']} | '
+                '${item['photo']['fileName']} | '
+                'OneDrive=${item['oneDriveDone']} | '
+                'Dropbox=${item['dropboxDone']}',
+              );
+            }
+          } catch (e) {
+            print('BACKGROUND QUEUE READ ERROR: $e');
+          }
 
           try {
             final photos = await GalleryService.readGallery();

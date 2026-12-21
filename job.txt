@@ -1,0 +1,146 @@
+
+      <0>com.google.android.videos::timeout-total:
+        expirationTime=896171570, windowSizeMs=86400000, countLimit=10, countInWindow=0, inQuotaTime=0
+>     <0>com.example.galerii_sync::timeout-reg:
+        expirationTime=853543562, windowSizeMs=86400000, countLimit=3, countInWindow=0, inQuotaTime=0
+>     <0>com.example.galerii_sync::.schedulePersisted():
+        expirationTime=853543562, windowSizeMs=60000, countLimit=250, countInWindow=0, inQuotaTime=0
+>     <0>com.example.galerii_sync::anr:
+        expirationTime=853543562, windowSizeMs=21600000, countLimit=3, countInWindow=0, inQuotaTime=0
+>     <0>com.example.galerii_sync::timeout-total:
+        expirationTime=853543562, windowSizeMs=86400000, countLimit=10, countInWindow=0, inQuotaTime=0
+      <0>authenticator.two.factor.authentication.otp::timeout-reg:
+        expirationTime=457033096, windowSizeMs=86400000, countLimit=3, countInWindow=0, inQuotaTime=0
+      <0>authenticator.two.factor.authentication.otp::.schedulePersisted():
+      Restricted due to: none.
+      Ready: false (job=false user=true !restricted=true !pending=true !active=true !backingup=true comp=true)
+>   JOB androidx.work.systemjobscheduler:u0a155/103: 811880c #BackgroundWorker#@androidx.work.systemjobscheduler@com.example.galerii_sync/androidx.work.impl.background.systemjob.SystemJobService
+>     u0a155 tag=*job*r/#BackgroundWorker#@androidx.work.systemjobscheduler@com.example.galerii_sync/androidx.work.impl.background.systemjob.SystemJobService
+>     Source: uid=u0a155 user=0 pkg=com.example.galerii_sync
+      JobInfo:
+>       Service: com.example.galerii_sync/androidx.work.impl.background.systemjob.SystemJobService
+        Priority: 300 [DEFAULT]
+        Requires: charging=false batteryNotLow=false deviceIdle=false
+        Has media backup exemption=false 
+        Extras: mParcelledData.dataSize=248
+      10158/com.samsung.android.knox.analytics.uploader: {-9d20h30m36s244ms=36, -9d19h28m14s24ms=33, -9d2h11m46s377ms=3, -5d19h13m0s934ms=3, -4d19h36m13s420ms=3, -4d3h43m48s507ms=3, -3d19h6m12s703ms=3, -21h40m30s899ms=3}
+      10157/com.samsung.android.themestore: {-9d20h35m51s425ms=3, -9d16h41m38s831ms=3, -9d0h8m32s172ms=3, -8d0h8m34s79ms=3, -7d12h28m48s753ms=3, -7d0h0m5s169ms=3}
+>     10155/com.example.galerii_sync: {-2d0h45m22s794ms=18, -1d23h28m30s235ms=18, -1d22h21m40s109ms=18, -1d20h50m9s864ms=6, -1d18h51m46s419ms=12, -1d17h47m40s987ms=3, -1d16h1m46s161ms=18, -23h14m2s873ms=15, -22h8m39s595ms=12, -21h5m27s339ms=6, -19h58m27s444ms=12, -18h52m34s711ms=6, -17h14m55s810ms=3, -16h9m50s677ms=6, -15h0m20s230ms=6, -12h36m43s94ms=9, -11h30m40s975ms=9, -9h40m9s128ms=9, -8h24m31s525ms=6, -6h20m45s642ms=12, -5h11m10s857ms=12, -4h4m11s775ms=12, -3h1m39s670ms=12, -2h0m30s662ms=6}
+      10143/com.samsung.android.sm.devicesecurity: {-3d6h4m49s945ms=9, -3d3h20m41s18ms=3, -3d1h32m2s127ms=3, -2d18h53m33s729ms=12, -2d17h4m28s186ms=3, -2d6h3m52s414ms=6, -2d4h25m53s718ms=6, -2d1h48m59s553ms=6, -2d0h42m35s859ms=6, -1d23h27m8s207ms=9, -1d22h5m58s999ms=12, -1d21h5m48s5ms=9, -1d19h38m58s95ms=18, -1d18h31m28s58ms=3, -1d16h30m41s270ms=12, -1d15h12m48s886ms=6, -1d13h51m43s325ms=6, -1d6h30m47s24ms=6, -1d3h40m23s282ms=6, -1d2h38m35s6ms=3, -17h6m35s743ms=3, -6h0m40s402ms=9, -1h59m31s54ms=6, -48m40s480ms=6}
+      10133/com.sec.android.gallery3d: {-9d19h44m40s615ms=6, -9d16h41m37s81ms=18, -9d12h1m33s660ms=18, -8d19h44m40s75ms=3, -8d12h33m43s213ms=18, -7d19h31m58s267ms=3, -7d17h59m33s361ms=3, -7d12h37m41s336ms=18, -7d3h58m32s245ms=3, -6d19h31m57s475ms=3, -6d18h24m24s104ms=3, -6d11h19m6s201ms=18, -5d23h22m39s334ms=3, -5d19h31m36s883ms=3, -5d11h33m47s52ms=15, -2d19h6m10s463ms=3, -2d16h1m11s664ms=3, -2d13h8m42s565ms=15, -1d19h5m41s818ms=3, -1d17h52m2s799ms=18, -1d12h56m58s256ms=18, -18h56m11s663ms=3}
+      10131/com.samsung.android.samsungpass: {-1d3h6m3s559ms=3}
+      10130/com.samsung.android.messaging: {-9d20h36m32s158ms=6}
+      JobStatus{ab7b523 #u0a133/4 com.sec.android.gallery3d/com.samsung.android.gallery.module.idleworker.IdleWorker u=0 s=10133 CHARGING IDLE satisfied:0x3700002 unsatisfied:0x5}: 870640638
+      JobStatus{d43bdb1 androidx.work.systemjobscheduler:u0a404/88162 #TikTokWorker#com.google.android.apps.fitness.ahp.downsync.AhpDownsyncWorker#@androidx.work.systemjobscheduler@com.google.android.apps.fitness/androidx.work.impl.background.systemjob.SystemJobService u=0 s=10404 TIME=-1m53s786ms:none READY}: 895261153
+>     JobStatus{811880c androidx.work.systemjobscheduler:u0a155/103 #BackgroundWorker#@androidx.work.systemjobscheduler@com.example.galerii_sync/androidx.work.impl.background.systemjob.SystemJobService u=0 s=10155 TIME=+2m54s324ms:none satisfied:0x3700000 unsatisfied:0x80000000}: 882769263
+      JobStatus{aa04ba2 androidx.work.systemjobscheduler:u0a402/13177 #ChimeRegistrationWorker#@androidx.work.systemjobscheduler@com.google.android.apps.walletnfcrel/androidx.work.impl.background.systemjob.SystemJobService u=0 s=10402 NET satisfied:0x3300002 unsatisfied:0x10400000}: 870565027
+      JobStatus{d02c18c androidx.work.systemjobscheduler:u0a111/1275072728 #NativeStreamMaintenanceWorker#@androidx.work.systemjobscheduler@com.microsoft.skydrive/androidx.work.impl.background.systemjob.SystemJobService u=0 s=10111 TIME=+57m43s829ms:none NET satisfied:0x12700000 unsatisfied:0x81000000}: 919358768
+      JobStatus{4c0d0c androidx.work.systemjobscheduler:u0a129/236101 #ObserverWorker#@androidx.work.systemjobscheduler@com.samsung.android.smartsuggestions/androidx.work.impl.background.systemjob.SystemJobService u=0 s=10129 URIS=[android.app.job.JobInfo$TriggerContentUri@a4da6dc9] satisfied:0x3700000 unsatisfied:0x4000000}: 927923394
+      JobStatus{5e06883 androidx.work.systemjobscheduler:u0a361/63174 @androidx.work.systemjobscheduler@com.facebook.katana/androidx.work.impl.background.systemjob.SystemJobService u=0 s=10361 TIME=+31m57s203ms:none satisfied:0x2700000 unsatisfied:0x81000000}: 899632142
+      Exempted bucket packages:
+        User 0
+>         com.example.galerii_sync
+      
+      Restricted packages:
+        u0a459 me.aap.fermata.auto.dear.google.why
+        u0a157 com.samsung.android.themestore
+      10158:com.samsung.android.knox.analytics.uploader=false
+      10157:com.samsung.android.themestore=false
+>     10155:com.example.galerii_sync=false
+      10143:com.samsung.android.sm.devicesecurity=false
+      10137:com.samsung.knox.securefolder=false
+      10133:com.sec.android.gallery3d=false
+      10131:com.samsung.android.samsungpass=false
+      #androidx.work.systemjobscheduler:u0a157/550 from u0a157 idle: com.samsung.android.themestore [RUN_ANY_IN_BACKGROUND disallowed] WAITING
+      ##u0a157/20180425 from u0a157 idle: com.samsung.android.themestore [RUN_ANY_IN_BACKGROUND disallowed] WAITING
+>     #androidx.work.systemjobscheduler:u0a155/103 from u0a155 active, exempted: com.example.galerii_sync [RUN_ANY_IN_BACKGROUND allowed] RUNNABLE
+      ##u0a143/6706 from u0a143 idle, exempted: com.samsung.android.sm.devicesecurity [RUN_ANY_IN_BACKGROUND allowed] RUNNABLE
+      ##u0a133/1003 from u0a133 idle: com.sec.android.gallery3d [RUN_ANY_IN_BACKGROUND allowed] RUNNABLE
+      ##u0a133/1001 from u0a133 idle: com.sec.android.gallery3d [RUN_ANY_IN_BACKGROUND allowed] RUNNABLE
+      ##u0a133/4 from u0a133 idle: com.sec.android.gallery3d [RUN_ANY_IN_BACKGROUND allowed] RUNNABLE
+      #androidx.work.systemjobscheduler:u0a157/550 from u0a157: com.samsung.android.themestore RUNNABLE
+      ##u0a157/20180425 from u0a157: com.samsung.android.themestore RUNNABLE
+>     #androidx.work.systemjobscheduler:u0a155/103 from u0a155: com.example.galerii_sync RUNNABLE WHITELISTED
+      ##u0a143/6706 from u0a143: com.samsung.android.sm.devicesecurity RUNNABLE
+      ##u0a133/1003 from u0a133: com.sec.android.gallery3d RUNNABLE
+      ##u0a133/1001 from u0a133: com.sec.android.gallery3d RUNNABLE
+      ##u0a133/4 from u0a133: com.sec.android.gallery3d RUNNABLE
+          815377378 -> 815377842 (464), 3 bg jobs.
+      
+>     Timer<REG>{<0>com.example.galerii_sync} NOT active, 0 running bg jobs
+      
+        Saved events:
+          848371580 -> 848379721 (8141), 1 bg jobs.
+          847296265 -> 847303753 (7488), 1 bg jobs.
+      TopAppTimer{<0>com.sec.android.app.myfiles} NOT active
+      TopAppTimer{<0>com.android.credentialmanager} NOT active
+>     TopAppTimer{<0>com.example.galerii_sync} started at 851343769 (471223ms ago)
+>       com.example.galerii_sync.MainActivity
+      TopAppTimer{<0>com.banggood.client} NOT active
+      TopAppTimer{<0>com.google.android.gms} NOT active
+      TopAppTimer{<0>com.google.android.packageinstaller} NOT active
+      TopAppTimer{<0>com.android.chrome} NOT active
+          RESTRICTED: expirationTime=901777378, allowedTimePerPeriodMs=600000, windowSizeMs=86400000, jobCountLimit=10, sessionCountLimit=1, executionTimeInWindow=867, bgJobCountInWindow=9, executionTimeInMaxPeriod=867, bgJobCountInMaxPeriod=9, sessionCountInWindow=2, inQuotaTime=908842794, rateLimitJobCountExpirationTime=822502341, rateLimitJobCountWindow=6, rateLimitSessionCountExpirationTime=822502671, rateLimitSessionCountWindow=2
+          EXEMPTED: expirationTime=822442794, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=105, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=822502341, rateLimitJobCountWindow=6, rateLimitSessionCountExpirationTime=822502671, rateLimitSessionCountWindow=2
+>       <0>com.example.galerii_sync
+          ACTIVE: expirationTime=848379721, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=67, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=848431580, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=848439721, rateLimitSessionCountWindow=1
+          WORKING_SET: expirationTime=848379721, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=67, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=848431580, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=848439721, rateLimitSessionCountWindow=1
+          FREQUENT: expirationTime=848379721, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=67, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=848431580, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=848439721, rateLimitSessionCountWindow=1
+          RARE: expirationTime=848379721, allowedTimePerPeriodMs=0, windowSizeMs=0, jobCountLimit=0, sessionCountLimit=0, executionTimeInWindow=0, bgJobCountInWindow=67, executionTimeInMaxPeriod=0, bgJobCountInMaxPeriod=0, sessionCountInWindow=0, inQuotaTime=0, rateLimitJobCountExpirationTime=848431580, rateLimitJobCountWindow=1, rateLimitSessionCountExpirationTime=848439721, rateLimitSessionCountWindow=1
+        <0>com.sec.android.diagmonagent: ShrinkableDebits { debit tally: 0, bucket: 6 }
+        <0>com.google.android.videos: ShrinkableDebits { debit tally: 0, bucket: 5 }
+>       <0>com.example.galerii_sync: ShrinkableDebits { debit tally: 0, bucket: 6 }
+        <0>com.sec.spp.push: ShrinkableDebits { debit tally: 0, bucket: 6 }
+        <0>com.android.credentialmanager: ShrinkableDebits { debit tally: 0, bucket: 0 }
+        <0>com.sec.android.app.myfiles: ShrinkableDebits { debit tally: 0, bucket: 3 }
+        <0>com.android.intentresolver: ShrinkableDebits { debit tally: 0, bucket: 0 }
+    0-ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.hibernation.HibernationJobService}: com.google.android.permissioncontroller
+    0-ComponentInfo{com.google.android.videos/androidx.work.impl.background.systemjob.SystemJobService}: com.google.android.videos
+>   0-ComponentInfo{com.example.galerii_sync/androidx.work.impl.background.systemjob.SystemJobService}: com.example.galerii_sync
+    0-ComponentInfo{com.samsung.android.mobileservice/com.samsung.android.mobileservice.localcontact.presentation.service.ContactDataObserverService}: com.samsung.android.mobileservice
+    0-ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.service.PermissionEventCleanupJobService}: com.google.android.permissioncontroller
+    0-ComponentInfo{com.samsung.android.cidmanager/com.samsung.android.cidmanager.modules.cidupdater.CarrierFeatureJobIntentService}: com.samsung.android.cidmanager
+    0-ComponentInfo{android/com.android.server.NandswapManager}: system
+    10152: {com.samsung.android.accessibility.talkback}
+    10154: {com.sec.android.app.volumemonitorprovider}
+>   10155: {com.example.galerii_sync}
+    10157: {com.samsung.android.themestore}
+    10158: {com.samsung.android.knox.analytics.uploader}
+    10159: {com.sec.android.app.launcher}
+    10160: {com.samsung.android.wallpaper.res}
+      20x pending 8x active 
+      1x canceled, 19x successful_finish
+>   u0a155 / com.example.galerii_sync:
+      2x pending 1x active 1x active-top
+      2x successful_finish
+    u0a223 / com.samsung.android.app.smartcapture:
+      100% 0x pending 
+      1x pending 1x active 
+      1x successful_finish
+>   u0a155 / com.example.galerii_sync:
+      2x pending 2x active-top
+      2x successful_finish
+    u0a223 / com.samsung.android.app.smartcapture:
+      100% 0x pending 
+      1x pending 1x active 
+      1x successful_finish
+>   u0a155 / com.example.galerii_sync:
+      6x pending 2% 6x active 
+      6x successful_finish
+    u0a161 / com.microsoft.appmanager:
+      1x pending 1x active 
+      11x pending 14x active 
+      1x canceled, 16x successful_finish
+>   u0a155 / com.example.galerii_sync:
+      5x pending 2% 5x active 
+      5x successful_finish
+    u0a190 / com.facebook.appmanager:
+      10x pending 7x active 
+      2x pending 2x active 
+      2x successful_finish
+>   u0a155 / com.example.galerii_sync:
+      1x pending 1x active-top
+      1x successful_finish
+    u0a161 / com.microsoft.appmanager:
+      1x pending 1x active 
+

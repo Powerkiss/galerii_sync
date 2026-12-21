@@ -23,6 +23,32 @@ class MsalService {
     );
   }
 
+  // Ainult vaikne autentimine taustatöö jaoks.
+  // Ei ava interaktiivset sisselogimist.
+  Future<bool> loginSilentOnly() async {
+    const scopes = [
+      'https://graph.microsoft.com/User.Read',
+      'https://graph.microsoft.com/Files.ReadWrite',
+    ];
+
+    if (pca == null) {
+      print('MSAL BACKGROUND ERROR: init() puudub');
+      return false;
+    }
+
+    try {
+      final result = await pca!.acquireTokenSilent(scopes: scopes);
+
+      currentToken = result;
+
+      print('MSAL BACKGROUND SILENT LOGIN OK');
+      return true;
+    } catch (e) {
+      print('MSAL BACKGROUND SILENT LOGIN FAILED: $e');
+      return false;
+    }
+  }
+
   Future<AuthenticationResult?> login() async {
     const scopes = [
       'https://graph.microsoft.com/User.Read',
