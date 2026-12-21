@@ -127,6 +127,22 @@ class GalleryDatabaseService {
     return db.query('pending_deletes', orderBy: 'id ASC');
   }
 
+  static Future<List<Map<String, dynamic>>> loadPendingDeletesAsJson() async {
+    final rows = await loadPendingDeletes();
+
+    return rows.map((row) {
+      return <String, dynamic>{
+        'id': row['id'],
+        'photo': {
+          'fileName': row['file_name'],
+          'createDateTime': row['create_date_time'],
+        },
+        'oneDriveDone': row['one_drive_done'] == 1,
+        'dropboxDone': row['dropbox_done'] == 1,
+      };
+    }).toList();
+  }
+
   static Future<void> clearPendingDeletes() async {
     final db = await getDatabase();
 

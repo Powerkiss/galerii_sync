@@ -252,6 +252,32 @@ class _MonitorPageState extends State<MonitorPage> {
       }
 
       await loadSavedData();
+      // TEST: SQLite'i ja SharedPreferencesi järjekordade võrdlus.
+      try {
+        final sqliteItems =
+            await GalleryDatabaseService.loadPendingDeletesAsJson();
+
+        final sharedItems = await GalleryStorageService.loadPendingDeletes();
+
+        debugPrint(
+          'QUEUE COMPARE: '
+          'SQLite=${sqliteItems.length}, '
+          'SharedPreferences=${sharedItems.length}',
+        );
+
+        for (final item in sqliteItems) {
+          debugPrint(
+            'SQLITE QUEUE ITEM: '
+            '${item['id']} | '
+            '${item['photo']['fileName']} | '
+            'OneDrive=${item['oneDriveDone']} | '
+            'Dropbox=${item['dropboxDone']}',
+          );
+        }
+      } catch (e) {
+        debugPrint('QUEUE COMPARE ERROR: $e');
+      }
+
       // TEST: SQLite'i versiooni ja tabeli kontroll.
       try {
         await GalleryDatabaseService.checkDatabaseVersion();

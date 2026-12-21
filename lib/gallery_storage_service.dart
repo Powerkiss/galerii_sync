@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'gallery_service.dart';
+import 'gallery_database_service.dart';
 
 class GalleryStorageService {
   static const String knownKey = 'gallery_known_v1';
@@ -62,10 +63,17 @@ class GalleryStorageService {
         .toList();
   }
 
-  // Salvestab põhijärjekorra JSON-kujul.
+  // Salvestab põhijärjekorra
   static Future<void> savePendingDeletes(
     List<Map<String, dynamic>> items,
   ) async {
+    // AJUTINE: kopeerime uued kirjed kõigepealt SQLite'i.
+    // SQLite ei ole veel põhisalvestus.
+    final imported = await GalleryDatabaseService.importPendingDeletes(items);
+
+    print('SQLITE SHADOW IMPORT: $imported new items');
+
+    // Säilitame olemasoleva SharedPreferencesi salvestamise.
     final prefs = await SharedPreferences.getInstance();
 
     final saved = await prefs.setString(pendingKey, jsonEncode(items));
