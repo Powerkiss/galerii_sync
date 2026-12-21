@@ -340,8 +340,6 @@ class _MonitorPageState extends State<MonitorPage> {
         await saveKnownFiles();
         debugPrint('KNOWN FILES SAVED: ${knownFiles.length} photos');
       } while (scanAgain);
-
-      await processPendingDeletes();
     } catch (e) {
       debugPrint('SCAN ERROR: $e');
     } finally {
