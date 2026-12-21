@@ -44,23 +44,12 @@ class GalleryStorageService {
     }
   }
 
-  // Loeb põhijärjekorra JSON-kujul.
-  // PendingDelete mudelit ei tõsta veel main.dart failist välja.
   static Future<List<Map<String, dynamic>>> loadPendingDeletes() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.reload();
+    final items = await GalleryDatabaseService.loadPendingDeletesAsJson();
 
-    final text = prefs.getString(pendingKey);
+    print('SQLITE QUEUE LOADED: ${items.length} pending');
 
-    if (text == null) {
-      return <Map<String, dynamic>>[];
-    }
-
-    final decoded = jsonDecode(text) as List<dynamic>;
-
-    return decoded
-        .map((item) => Map<String, dynamic>.from(item as Map))
-        .toList();
+    return items;
   }
 
   // Salvestab põhijärjekorra
@@ -87,11 +76,29 @@ class GalleryStorageService {
     String id, {
     required bool oneDrive,
   }) async {
+    // Uuendame kõigepealt SQLite'i.
+    final updated = await GalleryDatabaseService.markCloudDeleted(
+      id,
+      oneDrive: oneDrive,
+    );
+
+    if (!updated) {
+      print('SQLITE CLOUD STATE UPDATE FAILED: $id');
+      return false;
+    }
+
+    print(
+      'SQLITE CLOUD STATE UPDATED: '
+      '$id | ${oneDrive ? "OneDrive" : "Dropbox"}',
+    );
+
+    // Ülemineku ajal säilitame ka vana järjekorra oleku.
     final items = await loadPendingDeletes();
 
     final index = items.indexWhere((item) => item['id'] == id);
 
     if (index == -1) {
+      print('SHARED QUEUE ITEM NOT FOUND: $id');
       return false;
     }
 
@@ -107,24 +114,41 @@ class GalleryStorageService {
   }
 
   static Future<bool> removeCompletedDelete(String id) async {
+    // Kontrollime, kas kirje on SQLite'is täielikult lõpetatud.
+    final rows = await GalleryDatabaseService.loadPendingDeletes();
+
+    final matching = rows.where((item) => item['id'] == id).toList();
+
+    if (matching.isEmpty) {
+      print('SQLITE REMOVE SKIPPED: item not found: $id');
+      return false;
+    }
+
+    final item = matching.first;
+
+    if (item['one_drive_done'] != 1 || item['dropbox_done'] != 1) {
+      print('SQLITE REMOVE SKIPPED: not completed: $id');
+      return false;
+    }
+
+    // Eemaldame kirje SQLite'ist.
+    final removed = await GalleryDatabaseService.removeCompletedDelete(id);
+
+    if (!removed) {
+      print('SQLITE REMOVE FAILED: $id');
+      return false;
+    }
+
+    print('SQLITE COMPLETED ITEM REMOVED: $id');
+
+    // Ülemineku ajal uuendame ka vana järjekorda.
     final items = await loadPendingDeletes();
 
-    final index = items.indexWhere((item) => item['id'] == id);
-
-    if (index == -1) {
-      return false;
-    }
-
-    final item = items[index];
-
-    // Kustutust ei eemaldata enne mõlema pilveteenuse õnnestumist.
-    if (item['oneDriveDone'] != true || item['dropboxDone'] != true) {
-      return false;
-    }
-
-    items.removeAt(index);
+    items.removeWhere((entry) => entry['id'] == id);
 
     await savePendingDeletes(items);
+
+    print('SHARED COMPLETED ITEM REMOVED: $id');
 
     return true;
   }
