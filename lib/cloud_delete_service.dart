@@ -15,8 +15,8 @@ class CloudDeleteService {
   static const bool dryRun = true;
   // static const bool dryRun = false;
   // AJUTINE: ainult selle ID-ga faili lubame testida.
-  static const String testFileId = '1000007743';
-  static const String testFileName = '20261220_004819.jpg';
+  static const String testFileId = '1000007680';
+  static const String testFileName = '20261219_193814.jpg';
 
   Future<void> processPendingDeletes(List<PendingDelete> pendingDeletes) async {
     final storedData = await GalleryStorageService.loadPendingDeletes();
