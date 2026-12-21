@@ -15,17 +15,68 @@ class GalleryDatabaseService {
 
     _database = await openDatabase(
       path,
-      version: 1,
+      version: 2,
+
       onCreate: (db, version) async {
         await db.execute('''
-          CREATE TABLE pending_deletes (
-            id TEXT PRIMARY KEY,
-            file_name TEXT NOT NULL,
-            create_date_time TEXT NOT NULL,
-            one_drive_done INTEGER NOT NULL DEFAULT 0,
-            dropbox_done INTEGER NOT NULL DEFAULT 0
-          )
-        ''');
+      CREATE TABLE pending_deletes (
+        id TEXT PRIMARY KEY,
+        file_name TEXT NOT NULL,
+        create_date_time TEXT NOT NULL,
+
+        one_drive_done INTEGER NOT NULL DEFAULT 0,
+        dropbox_done INTEGER NOT NULL DEFAULT 0,
+
+        one_drive_status TEXT NOT NULL DEFAULT 'pending',
+        dropbox_status TEXT NOT NULL DEFAULT 'pending',
+
+        detected_at TEXT,
+        last_checked_at TEXT,
+        next_check_at TEXT,
+
+        one_drive_attempts INTEGER NOT NULL DEFAULT 0,
+        dropbox_attempts INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
+      },
+
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute('''
+        ALTER TABLE pending_deletes
+        ADD COLUMN one_drive_status TEXT NOT NULL DEFAULT 'pending'
+      ''');
+
+          await db.execute('''
+        ALTER TABLE pending_deletes
+        ADD COLUMN dropbox_status TEXT NOT NULL DEFAULT 'pending'
+      ''');
+
+          await db.execute('''
+        ALTER TABLE pending_deletes
+        ADD COLUMN detected_at TEXT
+      ''');
+
+          await db.execute('''
+        ALTER TABLE pending_deletes
+        ADD COLUMN last_checked_at TEXT
+      ''');
+
+          await db.execute('''
+        ALTER TABLE pending_deletes
+        ADD COLUMN next_check_at TEXT
+      ''');
+
+          await db.execute('''
+        ALTER TABLE pending_deletes
+        ADD COLUMN one_drive_attempts INTEGER NOT NULL DEFAULT 0
+      ''');
+
+          await db.execute('''
+        ALTER TABLE pending_deletes
+        ADD COLUMN dropbox_attempts INTEGER NOT NULL DEFAULT 0
+      ''');
+        }
       },
     );
 
@@ -82,5 +133,69 @@ class GalleryDatabaseService {
     await db.delete('pending_deletes');
 
     print('SQLITE QUEUE CLEARED');
+  }
+
+  static Future<bool> addPendingDelete({
+    required String id,
+    required String fileName,
+    required DateTime createDateTime,
+  }) async {
+    final db = await getDatabase();
+
+    final result = await db.insert('pending_deletes', {
+      'id': id,
+      'file_name': fileName,
+      'create_date_time': createDateTime.toIso8601String(),
+      'one_drive_done': 0,
+      'dropbox_done': 0,
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
+
+    return result > 0;
+  }
+
+  static Future<bool> markCloudDeleted(
+    String id, {
+    required bool oneDrive,
+  }) async {
+    final db = await getDatabase();
+
+    final updated = await db.update(
+      'pending_deletes',
+      {oneDrive ? 'one_drive_done' : 'dropbox_done': 1},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+
+    return updated == 1;
+  }
+
+  static Future<bool> removeCompletedDelete(String id) async {
+    final db = await getDatabase();
+
+    final deleted = await db.delete(
+      'pending_deletes',
+      where: '''
+      id = ?
+      AND one_drive_done = 1
+      AND dropbox_done = 1
+    ''',
+      whereArgs: [id],
+    );
+
+    return deleted == 1;
+  }
+
+  static Future<void> checkDatabaseVersion() async {
+    final db = await getDatabase();
+
+    final version = await db.getVersion();
+
+    final columns = await db.rawQuery('PRAGMA table_info(pending_deletes)');
+
+    print('SQLITE DATABASE VERSION: $version');
+
+    for (final column in columns) {
+      print('SQLITE COLUMN: ${column['name']}');
+    }
   }
 }

@@ -8,12 +8,12 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'gallery_service.dart';
 import 'gallery_storage_service.dart';
-import 'gallery_database_service.dart';
 import 'onedrive_service.dart';
 import 'dropbox_service.dart';
 import 'pending_delete.dart';
 import 'cloud_delete_service.dart';
 import 'background_worker.dart';
+import 'gallery_database_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -252,6 +252,12 @@ class _MonitorPageState extends State<MonitorPage> {
       }
 
       await loadSavedData();
+      // TEST: SQLite'i versiooni ja tabeli kontroll.
+      try {
+        await GalleryDatabaseService.checkDatabaseVersion();
+      } catch (e) {
+        debugPrint('SQLITE VERSION CHECK ERROR: $e');
+      }
       await checkDetectedItems();
       await mergeBackgroundDeletes();
       await msal.init();
