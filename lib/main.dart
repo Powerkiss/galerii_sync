@@ -114,12 +114,6 @@ class _MonitorPageState extends State<MonitorPage> {
     await GalleryStorageService.saveKnownFiles(knownFiles);
   }
 
-  Future<void> savePendingDeletes() async {
-    await GalleryStorageService.savePendingDeletes(
-      pendingDeletes.map((e) => e.toJson()).toList(),
-    );
-  }
-
   Future<void> loadSavedData() async {
     prefs = await SharedPreferences.getInstance();
 

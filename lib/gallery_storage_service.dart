@@ -64,105 +64,37 @@ class GalleryStorageService {
     return imported;
   }
 
-  // Salvestab põhijärjekorra
-  static Future<void> savePendingDeletes(
-    List<Map<String, dynamic>> items,
-  ) async {
-    // AJUTINE: kopeerime uued kirjed kõigepealt SQLite'i.
-    // SQLite ei ole veel põhisalvestus.
-    final imported = await GalleryDatabaseService.importPendingDeletes(items);
-
-    print('SQLITE SHADOW IMPORT: $imported new items');
-
-    // Säilitame olemasoleva SharedPreferencesi salvestamise.
-    final prefs = await SharedPreferences.getInstance();
-
-    final saved = await prefs.setString(pendingKey, jsonEncode(items));
-
-    if (!saved) {
-      throw StateError('Kustutamisjärjekorra salvestamine ebaõnnestus');
-    }
-  }
-
   static Future<bool> markCloudDeleted(
     String id, {
     required bool oneDrive,
   }) async {
-    // Uuendame kõigepealt SQLite'i.
     final updated = await GalleryDatabaseService.markCloudDeleted(
       id,
       oneDrive: oneDrive,
     );
 
-    if (!updated) {
-      print('SQLITE CLOUD STATE UPDATE FAILED: $id');
-      return false;
-    }
-
-    print(
-      'SQLITE CLOUD STATE UPDATED: '
-      '$id | ${oneDrive ? "OneDrive" : "Dropbox"}',
-    );
-
-    // Ülemineku ajal säilitame ka vana järjekorra oleku.
-    final items = await loadPendingDeletes();
-
-    final index = items.indexWhere((item) => item['id'] == id);
-
-    if (index == -1) {
-      print('SHARED QUEUE ITEM NOT FOUND: $id');
-      return false;
-    }
-
-    if (oneDrive) {
-      items[index]['oneDriveDone'] = true;
+    if (updated) {
+      print(
+        'SQLITE CLOUD STATE UPDATED: '
+        '$id | ${oneDrive ? "OneDrive" : "Dropbox"}',
+      );
     } else {
-      items[index]['dropboxDone'] = true;
+      print('SQLITE CLOUD STATE UPDATE FAILED: $id');
     }
 
-    await savePendingDeletes(items);
-
-    return true;
+    return updated;
   }
 
   static Future<bool> removeCompletedDelete(String id) async {
-    // Kontrollime, kas kirje on SQLite'is täielikult lõpetatud.
-    final rows = await GalleryDatabaseService.loadPendingDeletes();
-
-    final matching = rows.where((item) => item['id'] == id).toList();
-
-    if (matching.isEmpty) {
-      print('SQLITE REMOVE SKIPPED: item not found: $id');
-      return false;
-    }
-
-    final item = matching.first;
-
-    if (item['one_drive_done'] != 1 || item['dropbox_done'] != 1) {
-      print('SQLITE REMOVE SKIPPED: not completed: $id');
-      return false;
-    }
-
-    // Eemaldame kirje SQLite'ist.
     final removed = await GalleryDatabaseService.removeCompletedDelete(id);
 
-    if (!removed) {
-      print('SQLITE REMOVE FAILED: $id');
-      return false;
+    if (removed) {
+      print('SQLITE COMPLETED ITEM REMOVED: $id');
+    } else {
+      print('SQLITE REMOVE SKIPPED: $id');
     }
 
-    print('SQLITE COMPLETED ITEM REMOVED: $id');
-
-    // Ülemineku ajal uuendame ka vana järjekorda.
-    final items = await loadPendingDeletes();
-
-    items.removeWhere((entry) => entry['id'] == id);
-
-    await savePendingDeletes(items);
-
-    print('SHARED COMPLETED ITEM REMOVED: $id');
-
-    return true;
+    return removed;
   }
 
   // Loeb WorkManageri avastatud kustutused.
