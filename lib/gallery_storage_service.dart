@@ -52,6 +52,18 @@ class GalleryStorageService {
     return items;
   }
 
+  // Lisab uued kustutused SQLite'i.
+  // Olemasolevaid kirjeid ega nende pilveolekuid ei muudeta.
+  static Future<int> addNewPendingDeletes(
+    List<Map<String, dynamic>> items,
+  ) async {
+    final imported = await GalleryDatabaseService.importPendingDeletes(items);
+
+    print('SQLITE NEW DELETES SAVED: $imported');
+
+    return imported;
+  }
+
   // Salvestab põhijärjekorra
   static Future<void> savePendingDeletes(
     List<Map<String, dynamic>> items,

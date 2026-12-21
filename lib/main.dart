@@ -195,9 +195,21 @@ class _MonitorPageState extends State<MonitorPage> {
       added++;
     }
 
-    // Kõigepealt salvestame põhijärjekorra.
+    // Salvestame uued taustal tuvastatud kustutused SQLite'i.
+    // Olemasolevaid kirjeid ega pilveolekuid ei kirjutata üle.
     if (added > 0) {
-      await savePendingDeletes();
+      final imported = await GalleryStorageService.addNewPendingDeletes(
+        pendingDeletes.map((item) => item.toJson()).toList(),
+      );
+
+      debugPrint('SQLITE BACKGROUND MERGE SAVED: $imported new items');
+
+      // Värskendame mälus oleva järjekorra SQLite'ist.
+      final storedData = await GalleryStorageService.loadPendingDeletes();
+
+      pendingDeletes = storedData
+          .map((item) => PendingDelete.fromJson(item))
+          .toList();
     }
 
     // Alles pärast edukat salvestamist
@@ -346,11 +358,21 @@ class _MonitorPageState extends State<MonitorPage> {
         }
 
         if (newDeletes.isNotEmpty) {
-          pendingDeletes.addAll(newDeletes);
+          // Salvestame uued kustutused otse SQLite'i.
+          // Olemasolevaid kirjeid ei kirjutata üle.
+          final imported = await GalleryStorageService.addNewPendingDeletes(
+            newDeletes.map((item) => item.toJson()).toList(),
+          );
 
-          // Salvestame kustutused ENNE galerii registri
-          // uuendamist ja enne pilvepäringuid.
-          await savePendingDeletes();
+          debugPrint('SQLITE SCAN SAVED: $imported new deletes');
+
+          // Laeme põhijärjekorra uuesti SQLite'ist.
+          // Nii ei jää mälus olev nimekiri vananenuks.
+          final storedData = await GalleryStorageService.loadPendingDeletes();
+
+          pendingDeletes = storedData
+              .map((item) => PendingDelete.fromJson(item))
+              .toList();
 
           for (final item in newDeletes) {
             debugPrint('DELETED: ${item.photo.fileName}');
