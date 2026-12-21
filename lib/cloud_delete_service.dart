@@ -13,6 +13,9 @@ class CloudDeleteService {
 
   // AJUTINE: tegelik pilvekustutamine on keelatud.
   static const bool dryRun = true;
+  // AJUTINE: ainult selle ID-ga faili lubame testida.
+  static const String testFileId = '1000007743';
+  static const String testFileName = '20261220_004819.jpg';
 
   Future<void> processPendingDeletes(List<PendingDelete> pendingDeletes) async {
     final storedData = await GalleryStorageService.loadPendingDeletes();
@@ -24,6 +27,20 @@ class CloudDeleteService {
     debugPrint('CLOUD QUEUE RELOADED: ${pendingDeletes.length} pending');
 
     for (final item in List<PendingDelete>.from(pendingDeletes)) {
+      // AJUTINE TURVAKONTROLL:
+      // Lubame töödelda ainult täpselt määratud ID ja failinime.
+      if (item.id != testFileId || item.photo.fileName != testFileName) {
+        debugPrint(
+          'CLOUD DELETE BLOCKED: '
+          '${item.photo.fileName} (ID: ${item.id})',
+        );
+        continue;
+      }
+
+      debugPrint(
+        'CLOUD DELETE VERIFIED: '
+        '${item.photo.fileName} (ID: ${item.id})',
+      );
       debugPrint(
         'CLOUD DELETE CHECK: '
         '${item.photo.fileName} '
