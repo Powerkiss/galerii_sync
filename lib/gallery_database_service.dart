@@ -75,4 +75,12 @@ class GalleryDatabaseService {
 
     return db.query('pending_deletes', orderBy: 'id ASC');
   }
+
+  static Future<void> clearPendingDeletes() async {
+    final db = await getDatabase();
+
+    await db.delete('pending_deletes');
+
+    print('SQLITE QUEUE CLEARED');
+  }
 }

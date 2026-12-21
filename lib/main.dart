@@ -252,43 +252,10 @@ class _MonitorPageState extends State<MonitorPage> {
       }
 
       await loadSavedData();
-      // TEST: olemasoleva järjekorra kopeerimine SQLite'i.
-      try {
-        final sqliteCountBefore =
-            await GalleryDatabaseService.getPendingCount();
-
-        debugPrint('SQLITE BEFORE IMPORT: $sqliteCountBefore pending');
-
-        final storedData = await GalleryStorageService.loadPendingDeletes();
-
-        final imported = await GalleryDatabaseService.importPendingDeletes(
-          storedData,
-        );
-
-        debugPrint('SQLITE IMPORTED: $imported items');
-
-        final sqliteCountAfter = await GalleryDatabaseService.getPendingCount();
-
-        debugPrint('SQLITE AFTER IMPORT: $sqliteCountAfter pending');
-        final sqliteItems = await GalleryDatabaseService.loadPendingDeletes();
-
-        for (final item in sqliteItems) {
-          debugPrint(
-            'SQLITE ITEM: '
-            '${item['id']} | '
-            '${item['file_name']} | '
-            'OneDrive=${item['one_drive_done']} | '
-            'Dropbox=${item['dropbox_done']}',
-          );
-        }
-      } catch (e) {
-        debugPrint('SQLITE IMPORT ERROR: $e');
-      }
       await checkDetectedItems();
       await mergeBackgroundDeletes();
       await msal.init();
       await msal.login();
-
       await scanPhotos();
 
       PhotoManager.addChangeCallback((_) {
