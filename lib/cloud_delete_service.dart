@@ -12,8 +12,8 @@ class CloudDeleteService {
   CloudDeleteService({required this.msal, required this.dropbox});
 
   // AJUTINE: tegelik pilvekustutamine on keelatud.
-  // static const bool dryRun = true;
-  static const bool dryRun = false;
+  static const bool dryRun = true;
+  // static const bool dryRun = false;
   // AJUTINE: ainult selle ID-ga faili lubame testida.
   static const String testFileId = '1000007743';
   static const String testFileName = '20261220_004819.jpg';
@@ -89,6 +89,39 @@ class CloudDeleteService {
           }
         } catch (e) {
           debugPrint('CLOUD ONEDRIVE ERROR: $e');
+        }
+        // TEST: CloudDeleteService WorkManageris.
+        // Pilvekustutamine on dry-run režiimis.
+        try {
+          print('BACKGROUND CLOUD SERVICE TEST START');
+
+          final msal = MsalService();
+          await msal.init();
+
+          final authenticated = await msal.loginSilentOnly();
+
+          if (!authenticated) {
+            print('BACKGROUND CLOUD SERVICE SKIPPED: MSAL auth failed');
+          } else {
+            final dropbox = DropboxService();
+
+            final cloudService = CloudDeleteService(
+              msal: msal,
+              dropbox: dropbox,
+            );
+
+            final storedData = await GalleryStorageService.loadPendingDeletes();
+
+            final pendingDeletes = storedData
+                .map((item) => PendingDelete.fromJson(item))
+                .toList();
+
+            await cloudService.processPendingDeletes(pendingDeletes);
+
+            print('BACKGROUND CLOUD SERVICE TEST FINISHED');
+          }
+        } catch (e) {
+          print('BACKGROUND CLOUD SERVICE TEST ERROR: $e');
         }
       } // OneDrive'i if-ploki lõpp
       // Dropboxi kustutamisloogika.

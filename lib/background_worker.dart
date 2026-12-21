@@ -10,6 +10,9 @@ import 'gallery_service.dart';
 import 'gallery_storage_service.dart';
 import 'auth_service.dart';
 import 'onedrive_service.dart';
+import 'cloud_delete_service.dart';
+import 'dropbox_service.dart';
+import 'pending_delete.dart';
 
 const backgroundTestTask = 'backgroundTest';
 const backgroundPeriodicTask = 'backgroundPeriodicTest';
@@ -67,6 +70,39 @@ void callbackDispatcher() {
             }
           } catch (e) {
             print('BACKGROUND ONEDRIVE AUTH ERROR: $e');
+          }
+          // TEST: CloudDeleteService WorkManageris.
+          try {
+            print('BACKGROUND CLOUD SERVICE TEST START');
+
+            final msal = MsalService();
+            await msal.init();
+
+            final authenticated = await msal.loginSilentOnly();
+
+            if (!authenticated) {
+              print('BACKGROUND CLOUD SERVICE SKIPPED: MSAL auth failed');
+            } else {
+              final dropbox = DropboxService();
+
+              final cloudService = CloudDeleteService(
+                msal: msal,
+                dropbox: dropbox,
+              );
+
+              final storedData =
+                  await GalleryStorageService.loadPendingDeletes();
+
+              final pendingDeletes = storedData
+                  .map((item) => PendingDelete.fromJson(item))
+                  .toList();
+
+              await cloudService.processPendingDeletes(pendingDeletes);
+
+              print('BACKGROUND CLOUD SERVICE TEST FINISHED');
+            }
+          } catch (e) {
+            print('BACKGROUND CLOUD SERVICE TEST ERROR: $e');
           }
           // Loeme põhijärjekorra ainult kontrollimiseks.
           try {

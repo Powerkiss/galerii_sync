@@ -28,7 +28,12 @@ Future<void> main() async {
     'background-periodic-test-1',
     backgroundPeriodicTask,
     frequency: const Duration(minutes: 15),
-    existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
+    initialDelay: const Duration(
+      seconds: 10,
+    ), // Testimiseks käivitub 10 sekundi pärast!
+    existingWorkPolicy:
+        ExistingPeriodicWorkPolicy.replace, // Asenda vana ootel töö
+    // existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
   );
 
   final notifications = FlutterLocalNotificationsPlugin();
