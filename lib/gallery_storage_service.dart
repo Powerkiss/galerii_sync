@@ -75,6 +75,52 @@ class GalleryStorageService {
     }
   }
 
+  static Future<bool> markCloudDeleted(
+    String id, {
+    required bool oneDrive,
+  }) async {
+    final items = await loadPendingDeletes();
+
+    final index = items.indexWhere((item) => item['id'] == id);
+
+    if (index == -1) {
+      return false;
+    }
+
+    if (oneDrive) {
+      items[index]['oneDriveDone'] = true;
+    } else {
+      items[index]['dropboxDone'] = true;
+    }
+
+    await savePendingDeletes(items);
+
+    return true;
+  }
+
+  static Future<bool> removeCompletedDelete(String id) async {
+    final items = await loadPendingDeletes();
+
+    final index = items.indexWhere((item) => item['id'] == id);
+
+    if (index == -1) {
+      return false;
+    }
+
+    final item = items[index];
+
+    // Kustutust ei eemaldata enne mõlema pilveteenuse õnnestumist.
+    if (item['oneDriveDone'] != true || item['dropboxDone'] != true) {
+      return false;
+    }
+
+    items.removeAt(index);
+
+    await savePendingDeletes(items);
+
+    return true;
+  }
+
   // Loeb WorkManageri avastatud kustutused.
   static Future<Map<String, dynamic>> loadBackgroundDetected() async {
     final prefs = await SharedPreferences.getInstance();

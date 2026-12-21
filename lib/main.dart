@@ -257,7 +257,6 @@ class _MonitorPageState extends State<MonitorPage> {
       await msal.login();
 
       await scanPhotos();
-      await processPendingDeletes();
 
       PhotoManager.addChangeCallback((_) {
         unawaited(scanPhotos());
@@ -351,7 +350,10 @@ class _MonitorPageState extends State<MonitorPage> {
     processing = true;
 
     try {
-      await CloudDeleteService.processPendingDeletes(pendingDeletes);
+      await CloudDeleteService(
+        msal: msal,
+        dropbox: dropbox,
+      ).processPendingDeletes(pendingDeletes);
     } catch (e) {
       debugPrint('CLOUD DELETE SERVICE ERROR: $e');
     } finally {
