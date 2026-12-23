@@ -8,7 +8,6 @@ import 'dart:convert';
 
 import 'gallery_service.dart';
 import 'gallery_storage_service.dart';
-import 'auth_service.dart';
 import 'onedrive_service.dart';
 import 'cloud_delete_service.dart';
 import 'dropbox_service.dart';
@@ -39,38 +38,6 @@ void callbackDispatcher() {
       if (task == backgroundPeriodicTask) {
         try {
           String galleryResult;
-          // TEST: Dropboxi autentimine WorkManageri taustaisolaadis.
-          try {
-            print('BACKGROUND DROPBOX AUTH TEST START');
-
-            final token = await AuthService.getValidDropboxToken();
-
-            if (token != null && token.isNotEmpty) {
-              print('BACKGROUND DROPBOX AUTH OK');
-            } else {
-              print('BACKGROUND DROPBOX AUTH FAILED: token puudub');
-            }
-          } catch (e) {
-            print('BACKGROUND DROPBOX AUTH ERROR: $e');
-          }
-          // TEST: OneDrive'i vaikne autentimine WorkManageris.
-          try {
-            print('BACKGROUND ONEDRIVE AUTH TEST START');
-
-            final msal = MsalService();
-
-            await msal.init();
-
-            final success = await msal.loginSilentOnly();
-
-            if (success) {
-              print('BACKGROUND ONEDRIVE AUTH OK');
-            } else {
-              print('BACKGROUND ONEDRIVE AUTH FAILED');
-            }
-          } catch (e) {
-            print('BACKGROUND ONEDRIVE AUTH ERROR: $e');
-          }
           // TEST: CloudDeleteService ainult Wi-Fi ühendusega.
           try {
             print('BACKGROUND CLOUD SERVICE TEST START');
