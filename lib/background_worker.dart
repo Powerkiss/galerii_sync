@@ -2,11 +2,11 @@ import 'package:flutter/widgets.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 
 import 'dart:convert';
 
 import 'gallery_service.dart';
-
 import 'gallery_storage_service.dart';
 import 'auth_service.dart';
 import 'onedrive_service.dart';
@@ -71,57 +71,48 @@ void callbackDispatcher() {
           } catch (e) {
             print('BACKGROUND ONEDRIVE AUTH ERROR: $e');
           }
-          // TEST: CloudDeleteService WorkManageris.
+          // TEST: CloudDeleteService ainult Wi-Fi ühendusega.
           try {
             print('BACKGROUND CLOUD SERVICE TEST START');
 
-            final msal = MsalService();
-            await msal.init();
+            final connections = await Connectivity().checkConnectivity();
 
-            final authenticated = await msal.loginSilentOnly();
+            final wifiConnected = connections.contains(ConnectivityResult.wifi);
 
-            if (!authenticated) {
-              print('BACKGROUND CLOUD SERVICE SKIPPED: MSAL auth failed');
+            if (!wifiConnected) {
+              print('BACKGROUND CLOUD SERVICE SKIPPED: NO WIFI');
             } else {
-              final dropbox = DropboxService();
+              print('BACKGROUND CLOUD SERVICE WIFI OK');
 
-              final cloudService = CloudDeleteService(
-                msal: msal,
-                dropbox: dropbox,
-              );
+              final msal = MsalService();
+              await msal.init();
 
-              final storedData =
-                  await GalleryStorageService.loadPendingDeletes();
+              final authenticated = await msal.loginSilentOnly();
 
-              final pendingDeletes = storedData
-                  .map((item) => PendingDelete.fromJson(item))
-                  .toList();
+              if (!authenticated) {
+                print('BACKGROUND CLOUD SERVICE SKIPPED: MSAL auth failed');
+              } else {
+                final dropbox = DropboxService();
 
-              await cloudService.processPendingDeletes(pendingDeletes);
+                final cloudService = CloudDeleteService(
+                  msal: msal,
+                  dropbox: dropbox,
+                );
 
-              print('BACKGROUND CLOUD SERVICE TEST FINISHED');
+                final storedData =
+                    await GalleryStorageService.loadPendingDeletes();
+
+                final pendingDeletes = storedData
+                    .map((item) => PendingDelete.fromJson(item))
+                    .toList();
+
+                await cloudService.processPendingDeletes(pendingDeletes);
+
+                print('BACKGROUND CLOUD SERVICE TEST FINISHED');
+              }
             }
           } catch (e) {
             print('BACKGROUND CLOUD SERVICE TEST ERROR: $e');
-          }
-          // Loeme põhijärjekorra ainult kontrollimiseks.
-          try {
-            final pendingData =
-                await GalleryStorageService.loadPendingDeletes();
-
-            print('BACKGROUND QUEUE READ: ${pendingData.length} pending');
-
-            for (final item in pendingData) {
-              print(
-                'BACKGROUND QUEUE ITEM: '
-                '${item['id']} | '
-                '${item['photo']['fileName']} | '
-                'OneDrive=${item['oneDriveDone']} | '
-                'Dropbox=${item['dropboxDone']}',
-              );
-            }
-          } catch (e) {
-            print('BACKGROUND QUEUE READ ERROR: $e');
           }
 
           try {
