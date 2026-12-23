@@ -23,7 +23,7 @@ Future<void> main() async {
   await Workmanager().registerPeriodicTask(
     'background-periodic-test-1',
     backgroundPeriodicTask,
-    frequency: const Duration(minutes: 15),
+    frequency: const Duration(minutes: 1440), // 24 h x 60 min
     initialDelay: const Duration(
       seconds: 10,
     ), // Testimiseks käivitub 10 sekundi pärast!

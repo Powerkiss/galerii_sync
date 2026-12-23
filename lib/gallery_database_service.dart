@@ -15,7 +15,7 @@ class GalleryDatabaseService {
 
     _database = await openDatabase(
       path,
-      version: 2,
+      version: 3,
 
       onCreate: (db, version) async {
         await db.execute('''
@@ -35,7 +35,13 @@ class GalleryDatabaseService {
         next_check_at TEXT,
 
         one_drive_attempts INTEGER NOT NULL DEFAULT 0,
-        dropbox_attempts INTEGER NOT NULL DEFAULT 0
+        dropbox_attempts INTEGER NOT NULL DEFAULT 0,
+
+        one_drive_last_checked_at TEXT,
+        one_drive_next_check_at TEXT,
+
+        dropbox_last_checked_at TEXT,
+        dropbox_next_check_at TEXT
       )
     ''');
       },
@@ -76,6 +82,27 @@ class GalleryDatabaseService {
         ALTER TABLE pending_deletes
         ADD COLUMN dropbox_attempts INTEGER NOT NULL DEFAULT 0
       ''');
+        }
+        if (oldVersion < 3) {
+          await db.execute('''
+            ALTER TABLE pending_deletes
+            ADD COLUMN one_drive_last_checked_at TEXT
+          ''');
+
+          await db.execute('''
+            ALTER TABLE pending_deletes
+            ADD COLUMN one_drive_next_check_at TEXT
+          ''');
+
+          await db.execute('''
+            ALTER TABLE pending_deletes
+            ADD COLUMN dropbox_last_checked_at TEXT
+          ''');
+
+          await db.execute('''
+            ALTER TABLE pending_deletes
+            ADD COLUMN dropbox_next_check_at TEXT
+          ''');
         }
       },
     );
@@ -167,6 +194,55 @@ class GalleryDatabaseService {
     }, conflictAlgorithm: ConflictAlgorithm.ignore);
 
     return result > 0;
+  }
+
+  static Future<bool> updateCloudCheck({
+    required String id,
+    required bool oneDrive,
+    required String status,
+    required DateTime nextCheckAt,
+  }) async {
+    const allowedStatuses = {
+      'pending',
+      'not_found',
+      'deleted',
+      'failed',
+      'expired',
+    };
+
+    if (!allowedStatuses.contains(status)) {
+      throw ArgumentError('Invalid cloud status: $status');
+    }
+
+    final db = await getDatabase();
+
+    final statusColumn = oneDrive ? 'one_drive_status' : 'dropbox_status';
+
+    final attemptsColumn = oneDrive ? 'one_drive_attempts' : 'dropbox_attempts';
+    final lastCheckedColumn = oneDrive
+        ? 'one_drive_last_checked_at'
+        : 'dropbox_last_checked_at';
+
+    final nextCheckColumn = oneDrive
+        ? 'one_drive_next_check_at'
+        : 'dropbox_next_check_at';
+
+    final now = DateTime.now().toUtc().toIso8601String();
+
+    final updated = await db.rawUpdate(
+      '''
+    UPDATE pending_deletes
+    SET
+      $statusColumn = ?,
+      $attemptsColumn = $attemptsColumn + 1,
+      $lastCheckedColumn = ?,
+      $nextCheckColumn = ?
+    WHERE id = ?
+    ''',
+      [status, now, nextCheckAt.toUtc().toIso8601String(), id],
+    );
+
+    return updated == 1;
   }
 
   static Future<bool> markCloudDeleted(
